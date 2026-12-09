@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login · OCI Core Manager</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: #07080a;
+            background-image: radial-gradient(circle at top, #181010 0%, #07080a 60%);
+            color: #e6edf3;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-card {
+            background: #101318;
+            border: 1px solid #262b33;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 390px;
+            padding: 36px 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+        }
+        .shield-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(248, 0, 0, 0.12);
+            border: 1px solid rgba(248, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px auto;
+            font-size: 26px;
+            box-shadow: 0 0 20px rgba(248, 0, 0, 0.15);
+        }
+        h1 {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: #8b949e;
+            margin-bottom: 26px;
+        }
+        .error-msg {
+            background: rgba(248, 81, 73, 0.12);
+            border: 1px solid rgba(248, 81, 73, 0.4);
+            color: #ff7b72;
+            font-size: 12.5px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+        .form-group { margin-bottom: 18px; }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #c9d1d9;
+            margin-bottom: 8px;
+        }
+        .input-wrap {
+            display: flex;
+            align-items: center;
+            background: #181d24;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .input-wrap:focus-within {
+            border-color: #f80000;
+            box-shadow: 0 0 0 3px rgba(248, 0, 0, 0.18);
+        }
+        .input-icon {
+            padding: 0 12px;
+            color: #8b949e;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            height: 42px;
+            display: flex;
+            align-items: center;
+            border-right: 1px solid #262b33;
+        }
+        input {
+            width: 100%;
+            height: 42px;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            padding: 0 12px;
+            font-size: 14px;
+            outline: none;
+        }
+        .toggle-pass {
+            background: transparent;
+            border: none;
+            border-left: 1px solid #262b33;
+            color: #8b949e;
+            height: 42px;
+            padding: 0 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .toggle-pass:hover { color: #ffffff; }
+        .btn-submit {
+            width: 100%;
+            height: 44px;
+            margin-top: 6px;
+            background: linear-gradient(135deg, #c70000 0%, #f80000 100%);
+            border: none;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity 0.2s ease, transform 0.1s ease;
+            box-shadow: 0 4px 14px rgba(248, 0, 0, 0.35);
+        }
+        .btn-submit:hover { opacity: 0.92; }
+        .btn-submit:active { transform: scale(0.99); }
+        .footer-note {
+            text-align: center;
+            font-size: 11px;
+            color: #6e7681;
+            margin-top: 22px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <div class="shield-box">🛡️</div>
+    <h1>OCI Core Manager</h1>
+    <p class="subtitle">Acesso restrito a administradores autorizados</p>
+
+    {% if erro %}
+    <div class="error-msg">{{ erro }}</div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+        <div class="form-group">
+            <label for="usuario">Usuário</label>
+            <div class="input-wrap">
+                <span class="input-icon">👤</span>
+                <input type="text" id="usuario" name="usuario" placeholder="Digite seu usuário" required autocomplete="username">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="senha">Senha</label>
+            <div class="input-wrap">
+                <span class="input-icon">🔑</span>
+                <input type="password" id="senha" name="senha" placeholder="••••••••" required autocomplete="current-password">
+                <button type="button" class="toggle-pass" onclick="verSenha()">👁️</button>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit">
+            <span>↪</span> Entrar no Painel
+        </button>
+    </form>
+
+    <div class="footer-note">Oracle Cloud Automation · Sessão Protegida</div>
+</div>
+
+<script>
+function verSenha() {
+    const campo = document.getElementById('senha');
+    campo.type = campo.type === 'password' ? 'text' : 'password';
+}
+</script>
+</body>
+</html>
