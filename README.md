@@ -12,11 +12,11 @@ Automação e painel web para gerenciamento e execução de stacks na **Oracle C
 
 | Arquivo / Pasta | Descrição |
 | :--- | :--- |
-| 🐍 [`oracle_bot.py`](./oracle_bot.py) | Núcleo do bot responsável pela comunicação com a API da Oracle (OCI), controle de filas/stacks e envio de logs via Discord. |
-| 🌐 [`app.py`](./app.py) | Servidor web (Flask/Dashboard) para controle de status, interface visual e monitoramento em tempo real. |
-| 📁 [`templates/`](./templates) | Arquivos HTML da interface web do painel de controle. |
-| 🐳 [`Dockerfile`](./Dockerfile) | Configuração de container para deploy contínuo em plataformas como Render ou VPS. |
-| 📦 [`requirements.txt`](./requirements.txt) | Lista de dependências Python necessárias para rodar o projeto. |
+| 🐍&nbsp;[`oracle_bot.py`](./oracle_bot.py) | Núcleo do bot responsável pela comunicação com a API da Oracle (OCI), controle de filas/stacks e envio de logs via Discord. |
+| 🌐&nbsp;[`app.py`](./app.py) | Servidor web (Flask/Dashboard) para controle de status, interface visual e monitoramento em tempo real. |
+| 📁&nbsp;[`templates/`](./templates) | Arquivos HTML da interface web do painel de controle. |
+| 🐳&nbsp;[`Dockerfile`](./Dockerfile) | Configuração de container para deploy contínuo em plataformas como Render ou VPS. |
+| 📦&nbsp;[`requirements.txt`](./requirements.txt) | Lista de dependências Python necessárias para rodar o projeto. |
 
 ---
 
@@ -41,7 +41,7 @@ Para manter suas credenciais seguras, o sistema utiliza variáveis de ambiente o
 }
 ```
 
-`ADMIN_PASSWORD` é obrigatório para acessar o painel. Se não estiver configurado no arquivo ou nas variáveis de ambiente, o acesso administrativo é bloqueado. Valores ausentes no arquivo de configuração usam as variáveis de ambiente como fallback.
+`ADMIN_USER e ADMIN_PASSWORD` são obrigatórios para acessar o painel. Se não estiver configurado no arquivo ou nas variáveis de ambiente, o acesso administrativo é bloqueado. Valores ausentes no arquivo de configuração usam as variáveis de ambiente como fallback.
 
 ---
 
