@@ -41,6 +41,8 @@ Para manter suas credenciais seguras, o sistema utiliza variáveis de ambiente o
 }
 ```
 
+`ADMIN_PASSWORD` é obrigatório para acessar o painel. Se não estiver configurado no arquivo ou nas variáveis de ambiente, o acesso administrativo é bloqueado. Valores ausentes no arquivo de configuração usam as variáveis de ambiente como fallback.
+
 ---
 
 ## 🚀 Como Executar

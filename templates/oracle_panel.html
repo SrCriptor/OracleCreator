@@ -29,14 +29,48 @@
             color: #58a6ff;
             margin: 0;
         }
+        .badge, .logout-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 30px;
+            padding: 0 10px;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            background: #161b22;
+            color: #c9d1d9;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
         .badge {
+            border-color: #238636;
             background: #238636;
             color: #fff;
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: bold;
-            white-space: nowrap;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logout-link {
+            gap: 6px;
+            text-decoration: none;
+            transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+        .logout-link:hover {
+            border-color: #da3637;
+            background: rgba(218, 54, 55, 0.12);
+            color: #ff7b72;
+        }
+        .logout-link:focus-visible {
+            outline: 2px solid #ff7b72;
+            outline-offset: 3px;
+        }
+        .logout-link svg {
+            width: 14px;
+            height: 14px;
+            flex: 0 0 14px;
         }
         .card {
             background: #161b22;
@@ -150,7 +184,18 @@
 <div class="container">
     <div class="header">
         <h1>🛡️ OCI Core Manager</h1>
-        <span class="badge">Sessão Admin</span>
+        <div class="header-actions">
+            <span class="badge">Sessão Admin</span>
+            <a class="logout-link" href="{{ url_for('logout') }}" title="Encerrar sessão" aria-label="Encerrar sessão administrativa">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 17l5-5-5-5"/>
+                    <path d="M15 12H3"/>
+                    <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+                </svg>
+                <span>Logout</span>
+            </a>
+        </div>
     </div>
 
     <div class="card">

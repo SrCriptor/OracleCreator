@@ -45,6 +45,17 @@ def atualizar_ultima_linha_log(texto):
     else:
         historico_logs.append(linha)
 
+def montar_embed_discord(titulo, descricao, cor, campos):
+    return {
+        "title": titulo,
+        "description": descricao,
+        "color": cor,
+        "author": {"name": "OracleCreator OCI"},
+        "fields": campos,
+        "footer": {"text": "OracleCreator"},
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    }
+
 def contagem_regressiva_vermelha(segundos, prefixo):
     estilo = "color: #FF0000; font-weight: bold; text-shadow: 0 0 8px rgba(255, 0, 0, 0.6);"
     adicionar_log(f"<span style='{estilo}'>⏱️ {prefixo}: {segundos}s restantes...</span>")
@@ -153,13 +164,15 @@ def loop_automacao_oracle():
             comp_id = dados.get("OCI_COMPARTMENT_ID") or cfg["tenancy"]
             ads = [ad.name for ad in identity_client.list_availability_domains(comp_id).data]
             image_id = dados.get("OCI_IMAGE_ID", "").strip()
+            img_nome = image_id or "Ubuntu 24.04 ARM"
             if not image_id:
                 adicionar_log("[🔎 IMAGEM] Buscando Ubuntu 24.04 ARM oficial...")
-                image_id, img_nome = buscar_imagem_ubuntu_arm(compute_client, comp_id)
+                image_id, nome_imagem_encontrada = buscar_imagem_ubuntu_arm(compute_client, comp_id)
                 if not image_id:
                     adicionar_log("⚠️ Imagem Ubuntu ARM não encontrada. Tentando novamente em 30s...")
                     contagem_regressiva_vermelha(30, "Buscando imagem ARM novamente")
                     continue
+                img_nome = nome_imagem_encontrada
                 adicionar_log(f"✅ [IMAGEM] Selecionada: {img_nome}")
             break
         except Exception as e:
@@ -174,12 +187,32 @@ def loop_automacao_oracle():
         for vm in compute_client.list_instances(compartment_id=comp_id).data:
             if vm.shape == "VM.Standard.A1.Flex" and vm.lifecycle_state not in ["TERMINATED", "TERMINATING"]:
                 adicionar_log(f"🛑 [BLOQUEADO] VPS ARM já existe: '{vm.display_name}'.")
+                shape_config = getattr(vm, "shape_config", None)
+                vm_ocpus = getattr(shape_config, "ocpus", None)
+                vm_memory = getattr(shape_config, "memory_in_gbs", None)
+                vm_compute = (
+                    f"{vm_ocpus:g} OCPU\n{vm_memory:g} GB RAM"
+                    if vm_ocpus is not None and vm_memory is not None
+                    else "Configuração não informada"
+                )
                 enviar_discord_embed(webhook, {
-                    "embeds": [{
-                        "title": "🛡️ Trava de Segurança OCI",
-                        "description": f"Loop suspenso. VPS ARM encontrada: `{vm.display_name}`.",
-                        "color": 15158332
-                    }]
+                    "embeds": [montar_embed_discord(
+                        "🛡️ Provisionamento pausado: instância ARM existente",
+                        "Uma instância ARM ativa já existe. O provisionamento foi pausado para evitar duplicidade.",
+                        0xED4245,
+                        [
+                            {"name": "Instância", "value": f"`{vm.display_name}`", "inline": False},
+                            {"name": "Estado", "value": f"`{vm.lifecycle_state}`", "inline": True},
+                            {"name": "Compute", "value": vm_compute, "inline": True},
+                            {
+                                "name": "Domínio de disponibilidade",
+                                "value": f"`{vm.availability_domain}`",
+                                "inline": True
+                            },
+                            {"name": "Região", "value": f"`{cfg['region']}`", "inline": True},
+                            {"name": "OCID da instância", "value": f"`{vm.id}`", "inline": False}
+                        ]
+                    )]
                 })
                 salvar_estado(False)
                 return
@@ -187,12 +220,23 @@ def loop_automacao_oracle():
         adicionar_log(f"[🛡️ TRAVA] Aviso na checagem: {e}")
 
     enviar_discord_embed(webhook, {
-        "embeds": [{
-            "title": "⚡ MODO TURBO ATIVADO | COMPUTE API DIRETA",
-            "description": f"Buscando vaga ARM ({int(ocpus)} OCPU / {int(memory_gb)}GB / 100GB Disco) em {len(ads)} domínios.",
-            "color": 3066993,
-            "timestamp": datetime.now(timezone.utc).isoformat()
-        }]
+        "embeds": [montar_embed_discord(
+            "⚙️ Monitoramento OCI iniciado",
+            "Procurando capacidade para criar uma instância ARM na região configurada.",
+            0x5865F2,
+            [
+                {"name": "Shape", "value": "VM.Standard.A1.Flex", "inline": True},
+                {"name": "Recursos", "value": f"{ocpus:g} OCPU\n{memory_gb:g} GB RAM", "inline": True},
+                {"name": "Disco", "value": "100 GB", "inline": True},
+                {"name": "Região", "value": cfg["region"], "inline": True},
+                {"name": "Domínios", "value": str(len(ads)), "inline": True},
+                {
+                    "name": "Imagem",
+                    "value": "Personalizada" if dados.get("OCI_IMAGE_ID", "").strip() else "Ubuntu 24.04 ARM",
+                    "inline": True
+                },
+            ]
+        )]
     })
 
     adicionar_log(f"[SISTEMA 🟢] Modo Turbo liberado ({len(ads)} ADs). Iniciando...")
@@ -231,15 +275,24 @@ def loop_automacao_oracle():
             adicionar_log(f"🎉 SUCESSO ABSOLUTO! VPS criada no AD-{ad_num} (ID: {vm_id[-8:]})!")
             enviar_discord_embed(webhook, {
                 "content": "@everyone 🎉 **A MÁQUINA ARM FOI CRIADA!**",
-                "embeds": [{
-                    "title": "✅ VPS ARM Criada com Sucesso!",
-                    "color": 3066993,
-                    "fields": [
-                        {"name": "📊 Tentativas", "value": str(tentativa), "inline": True},
-                        {"name": "📍 Domínio", "value": f"AD-{ad_num}", "inline": True},
-                        {"name": "⚙️ Config", "value": f"{int(ocpus)} OCPU / {int(memory_gb)}GB / 100GB", "inline": True}
+                "embeds": [montar_embed_discord(
+                    "✅ Instância ARM provisionada com sucesso",
+                    "A Oracle Cloud criou a máquina. Dados para localizá-la:",
+                    0x57F287,
+                    [
+                        {"name": "Nome", "value": f"`{resp.data.display_name}`", "inline": True},
+                        {"name": "Estado", "value": f"`{resp.data.lifecycle_state}`", "inline": True},
+                        {"name": "Tentativas", "value": f"`{tentativa}`", "inline": True},
+                        {"name": "Recursos", "value": f"`{ocpus:g} OCPU\n{memory_gb:g} GB RAM`", "inline": True},
+                        {"name": "Região", "value": f"`{cfg['region']}`", "inline": True},
+                        {
+                            "name": "Domínio de disponibilidade",
+                            "value": f"`{resp.data.availability_domain}`",
+                            "inline": True
+                        },
+                        {"name": "OCID da instância", "value": f"`{vm_id}`", "inline": False}
                     ]
-                }]
+                )]
             })
             salvar_estado(False)
             return
